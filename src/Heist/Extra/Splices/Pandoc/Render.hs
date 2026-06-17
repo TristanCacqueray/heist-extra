@@ -78,7 +78,7 @@ rpBlock' ctx@RenderCtx {..} b = case b of
   B.CodeBlock (id', classes, attrs) s -> do
     let lang = listToMaybe classes
         codeNodes = case codeHighlighting renderFeatures of
-          Skylighting -> case highlightCode lang s of
+          Skylighting -> case highlightCode syntaxMap lang s of
             Left err -> [X.Element "span" [("class", "error")] [X.TextNode err], X.TextNode s]
             Right nodes -> nodes
           NoHighlighting -> one $ X.TextNode s
@@ -183,7 +183,7 @@ rpBlock' ctx@RenderCtx {..} b = case b of
         itemsSplices bs = do
           (tagPrefix <> ":Item") ## foldMapM (rpBlock ctx) bs
 
-headerTag :: HasCallStack => Int -> Text
+headerTag :: (HasCallStack) => Int -> Text
 headerTag n =
   if n >= 1 && n <= 6
     then "h" <> show n

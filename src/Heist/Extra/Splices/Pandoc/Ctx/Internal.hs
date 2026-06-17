@@ -11,6 +11,7 @@ module Heist.Extra.Splices.Pandoc.Ctx.Internal (
 
 import Data.Dynamic (Dynamic)
 import Heist.Interpreted qualified as HI
+import Skylighting.Types (SyntaxMap)
 import Text.Pandoc.Builder qualified as B
 import Text.XmlHtml qualified as X
 
@@ -56,6 +57,8 @@ data RenderCtx = RenderCtx
   , iAttr :: B.Inline -> B.Attr
   , -- Class attribute rewrite rules
     classMap :: Map Text Text
+  , -- Custom syntax map for skylighting
+    syntaxMap :: SyntaxMap
   , -- Custom render functions for AST nodes.
     blockSplice :: B.Block -> Maybe (HI.Splice Identity)
   , inlineSplice :: B.Inline -> Maybe (HI.Splice Identity)

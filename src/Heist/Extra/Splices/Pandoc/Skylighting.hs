@@ -14,7 +14,7 @@ import Skylighting (
   lookupSyntax,
   tokenize,
  )
-import Skylighting.Types (SourceLine, Token, TokenType (..))
+import Skylighting.Types (SourceLine, SyntaxMap, Token, TokenType (..))
 import Text.XmlHtml qualified as X
 
 {- | Highlight code using skylighting.
@@ -23,14 +23,15 @@ import Text.XmlHtml qualified as X
  Returns Right with plain text if language is unknown.
 -}
 highlightCode ::
+  SyntaxMap ->
   -- | Language identifier (e.g., "haskell", "python")
   Maybe Text ->
   -- | Source code to highlight
   Text ->
   -- | Either error message or XmlHtml nodes with highlighting spans
   Either Text [X.Node]
-highlightCode mLang code =
-  case mLang >>= flip lookupSyntax defaultSyntaxMap of
+highlightCode syntaxMap mLang code =
+  case mLang >>= flip lookupSyntax syntaxMap of
     Nothing ->
       -- Unknown language or no language specified: plain text (not an error)
       Right [X.TextNode code]

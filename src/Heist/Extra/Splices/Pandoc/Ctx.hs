@@ -53,6 +53,8 @@ import Heist.Extra.Splices.Pandoc.Ctx.Internal (
   defaultFeatures,
  )
 import Heist.Interpreted qualified as HI
+import Skylighting (defaultSyntaxMap)
+import Skylighting.Types (SyntaxMap)
 import Text.Pandoc.Builder qualified as B
 import Text.XmlHtml qualified as X
 
@@ -60,6 +62,7 @@ mkRenderCtx ::
   (Monad m) =>
   -- | How to replace classes in Div and Span nodes.
   Map Text Text ->
+  SyntaxMap ->
   -- | Custom handling of AST block nodes
   (RenderCtx -> B.Block -> Maybe (HI.Splice Identity)) ->
   -- | Custom handling of AST inline nodes
@@ -67,7 +70,7 @@ mkRenderCtx ::
   -- | Rendering feature selection (code highlighting, static math, …).
   RenderFeatures ->
   H.HeistT Identity m RenderCtx
-mkRenderCtx classMap bS iS features = do
+mkRenderCtx classMap syntaxMap bS iS features = do
   node <- H.getParamNode
   let ctx =
         RenderCtx
@@ -75,6 +78,7 @@ mkRenderCtx classMap bS iS features = do
           (blockLookupAttr node)
           (inlineLookupAttr node)
           classMap
+          syntaxMap
           (bS ctx)
           (iS ctx)
           features
@@ -83,7 +87,7 @@ mkRenderCtx classMap bS iS features = do
 
 emptyRenderCtx :: RenderCtx
 emptyRenderCtx =
-  RenderCtx Nothing (const B.nullAttr) (const B.nullAttr) mempty (const Nothing) (const Nothing) defaultFeatures (toDyn ())
+  RenderCtx Nothing (const B.nullAttr) (const B.nullAttr) mempty defaultSyntaxMap (const Nothing) (const Nothing) defaultFeatures (toDyn ())
 
 {- | Read a typed value from the ctx's 'userData' slot.
 
